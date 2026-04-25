@@ -1,6 +1,13 @@
-import type { Product, Order, OrderItem, SupplierOrder, User } from "@prisma/client";
+import type { Product as PrismaProduct, Order, OrderItem, SupplierOrder, User } from "@prisma/client";
 
-export type { Product, Order, OrderItem, SupplierOrder, User };
+// Extend Product with new fields added in schema
+// (subcategory and salesCount may not appear in generated type until `prisma generate` is run)
+export interface Product extends PrismaProduct {
+  subcategory?: string | null;
+  salesCount?: number;
+}
+
+export type { Order, OrderItem, SupplierOrder, User };
 
 export interface ProductWithImages extends Omit<Product, "images"> {
   images: string[];

@@ -1,242 +1,101 @@
-# keeksrena 🚀
+# keeksarena 👟
 
-A production-ready full-stack drop-shipping e-commerce platform built with Next.js 15, Prisma, Stripe, and NextAuth.
+Nigeria's premium shoe e-commerce platform. Built with Next.js 15, PostgreSQL, Remita payments, and dark mode.
 
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router) + TypeScript
-- **Styling**: Tailwind CSS with custom design system
-- **Database**: Prisma + SQLite (dev) / PostgreSQL (prod)
-- **Authentication**: NextAuth.js v5 (Credentials + Google)
-- **Payments**: Stripe Checkout + Webhooks
-- **State**: Zustand (cart persistence)
-- **Fonts**: Playfair Display + DM Sans
+- **Database**: PostgreSQL (via Prisma)
+- **Auth**: NextAuth.js v5
+- **Payments**: Remita (Nigerian payment gateway)
+- **Styling**: Tailwind CSS + CSS variables
+- **Fonts**: Poppins (display) + Space Mono (monospace)
+- **State**: Zustand (cart)
 
 ---
 
 ## Quick Start
 
-### 1. Clone and install
-
+### 1. Install dependencies
 ```bash
-git clone <your-repo>
-cd keeksrena
-npm install
+npm install --legacy-peer-deps
 ```
 
-### 2. Environment setup
+### 2. Set up PostgreSQL
 
+**Option A — Local (requires PostgreSQL installed)**
+```bash
+# Create database
+createdb keeksarena
+```
+
+**Option B — Free cloud (recommended)**
+- [Neon](https://neon.tech) — serverless PostgreSQL, free tier
+- [Supabase](https://supabase.com) — free tier
+- [Railway](https://railway.app) — free tier
+
+### 3. Configure environment
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and fill in:
-- `NEXTAUTH_SECRET` — generate with `openssl rand -base64 32`
-- `STRIPE_SECRET_KEY` — from [Stripe Dashboard](https://dashboard.stripe.com/test/apikeys)
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — from Stripe Dashboard
+Fill in `.env`:
+```
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/keeksarena"
+NEXTAUTH_SECRET="run: openssl rand -base64 32"
+NEXTAUTH_URL="http://localhost:3000"
+```
 
-### 3. Database setup
-
+### 4. Set up database + seed
 ```bash
-# Push schema to SQLite (local dev)
 npm run db:push
-
-# Seed with sample products + admin user
 npm run db:seed
 ```
 
-### 4. Run
-
+### 5. Run
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Open **http://localhost:3000**
 
-**Admin login**: `admin@keeksrena.com` / `admin123`
-**Admin panel**: [http://localhost:3000/admin](http://localhost:3000/admin)
-
----
-
-## Stripe Webhooks (local dev)
-
-Install the [Stripe CLI](https://stripe.com/docs/stripe-cli), then:
-
-```bash
-stripe login
-stripe listen --forward-to localhost:3000/api/webhooks/stripe
-```
-
-Copy the webhook secret printed to terminal and add it to `.env`:
-```
-STRIPE_WEBHOOK_SECRET=whsec_...
-```
+**Admin:** `admin@keeksarena.com` / `admin123`
 
 ---
 
-## How Drop-Shipping Works
+## Remita Payment Setup
 
-### Commission Calculation
-
-Every product has:
-- **Supplier Price** — what you pay the supplier (hidden from customers)
-- **Commission Type** — `PERCENTAGE` or `FIXED`
-- **Commission Value** — e.g. `35` (35%) or `12.00` ($12 fixed)
-- **Retail Price** — auto-calculated: `supplierPrice × (1 + commission%)` or `supplierPrice + fixedAmount`
-
-### Order Fulfillment Flow
-
-1. Customer adds items to cart → proceeds to checkout
-2. Stripe Checkout session created with verified retail prices
-3. Customer pays → Stripe fires `checkout.session.completed` webhook
-4. Backend fulfills order:
-   - Calculates total retail, supplier cost, and profit
-   - Creates `Order`, `OrderItem`, and `SupplierOrder` records
-   - Generates mock tracking number
-   - Logs supplier notification (replace with real API in production)
-5. Customer receives order confirmation with tracking number
-
-All prices are stored in **cents** (integers) to avoid floating-point issues.
-
----
-
-## How to Add a Real Supplier API
-
-The mock supplier notification is in `src/lib/actions/orders.ts` in the `fulfillOrder` function:
-
-```typescript
-// TODO: Replace this mock with real supplier API call
-console.log(`🚚 SUPPLIER ORDER TRIGGERED`);
+1. Register at [remita.net](https://remita.net)
+2. Get your Merchant ID, Service Type ID, and API keys
+3. Add to `.env`:
 ```
-
-Replace with your supplier's API (e.g. AliExpress, CJ Dropshipping, Spocket):
-
-```typescript
-await fetch("https://api.your-supplier.com/orders", {
-  method: "POST",
-  headers: {
-    "Authorization": `Bearer ${process.env.SUPPLIER_API_KEY}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    items: orderItems.map(item => ({
-      sku: item.supplierSku, // add supplierSku to Product model
-      quantity: item.quantity,
-      shippingAddress: {
-        name: order.shippingName,
-        address1: order.shippingLine1,
-        city: order.shippingCity,
-        // ...
-      }
-    }))
-  })
-});
+REMITA_MERCHANT_ID="your-id"
+REMITA_SERVICE_TYPE_ID="your-service-type"
+REMITA_API_KEY="your-api-key"
+NEXT_PUBLIC_REMITA_PUBLIC_KEY="your-public-key"
+NEXT_PUBLIC_REMITA_ENV="demo"  # change to "live" for production
 ```
 
 ---
 
-## Switching to PostgreSQL
+## Features
 
-1. Update `prisma/schema.prisma`:
-```prisma
-datasource db {
-  provider = "postgresql"  // change from "sqlite"
-  url      = env("DATABASE_URL")
-}
-```
-
-2. Update `.env`:
-```
-DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/dropship_pro"
-```
-
-3. Run migration:
-```bash
-npm run db:migrate
-npm run db:seed
-```
-
----
-
-## Switching to Stripe Live Keys
-
-1. In `.env`, replace test keys with live keys from Stripe Dashboard
-2. Set up a live webhook endpoint at `https://yourdomain.com/api/webhooks/stripe`
-3. Add the live webhook secret to your production environment
-
----
-
-## Deployment
-
-### Vercel (recommended)
-
-```bash
-npm install -g vercel
-vercel
-```
-
-Add all `.env` variables to Vercel's environment settings.
-
-### Docker
-
-```bash
-docker build -t keeksrena .
-docker run -p 3000:3000 --env-file .env keeksrena
-```
-
----
-
-## Project Structure
-
-```
-src/
-├── app/
-│   ├── page.tsx              # Homepage (storefront)
-│   ├── shop/                 # Product listing + detail
-│   ├── cart/                 # Cart page
-│   ├── checkout/             # Checkout + success
-│   ├── track/                # Order tracking
-│   ├── account/orders/       # Customer order history
-│   ├── auth/                 # Login + register
-│   ├── admin/                # Admin dashboard (protected)
-│   │   ├── page.tsx          # Overview
-│   │   ├── products/         # Product management
-│   │   ├── orders/           # Order management
-│   │   └── reports/          # Profit reports
-│   └── api/
-│       ├── auth/             # NextAuth + register
-│       ├── products/         # Product API (CSV import)
-│       └── webhooks/stripe/  # Stripe webhook handler
-├── components/
-│   ├── layout/               # Navbar, Footer
-│   ├── shop/                 # ProductCard, ProductDetailClient
-│   └── admin/                # AdminProductForm, CSVImport
-├── lib/
-│   ├── actions/              # Server actions (products, orders)
-│   ├── auth.ts               # NextAuth config
-│   ├── prisma.ts             # Prisma client
-│   ├── stripe.ts             # Stripe client
-│   └── utils.ts              # Helpers (formatPrice, calcRetailPrice…)
-├── store/
-│   └── cart.ts               # Zustand cart store
-└── types/
-    └── index.ts              # TypeScript types
-```
-
----
+- 🌙 Dark mode (auto-detects system preference)
+- 🇳🇬 Naira (₦) pricing throughout
+- 🚚 Free delivery on orders over ₦100,000
+- 🔐 Cart requires login
+- 👟 Shoe categories with brand subcategories (Nike, Adidas, Gucci, etc.)
+- 🔥 Sort by highest sales
+- 💳 Remita payment integration
+- 📦 Order tracking
+- 🎨 Interactive cursor dots on hero
+- 👞 Shoe doodle backgrounds
+- 📱 Mobile-first with bottom nav
 
 ## Admin Features
 
-- **Products**: Add, edit, deactivate products with supplier price and commission
-- **CSV Import**: Bulk import products via CSV file
-- **Orders**: View all orders, update status (Pending → Processing → Shipped → Delivered)
-- **Reports**: Revenue, supplier cost, profit, margin per order and totals
-
-## Customer Features
-
-- Browse products by category or search
-- Product detail pages with image gallery
-- Persistent cart (localStorage via Zustand)
-- Stripe Checkout (test mode ready)
-- Order tracking by tracking number
-- Account order history (requires login)
+- Products: Add/edit/deactivate with live retail price preview
+- Brand/subcategory management
+- Orders: View and update status
+- Revenue peak chart with monthly trends
+- Profit reports with category breakdown

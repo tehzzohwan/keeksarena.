@@ -53,7 +53,7 @@ export default function LoginPage() {
             K
           </div>
           <span className="text-2xl font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
-            keeksrena
+            keeksarena
           </span>
         </div>
 
@@ -90,7 +90,7 @@ export default function LoginPage() {
               K
             </div>
             <span className="text-xl font-black" style={{ fontFamily: "var(--font-display)", color: "var(--forest-green)" }}>
-              keeksrena
+              keeksarena
             </span>
           </div>
 
@@ -169,7 +169,7 @@ export default function LoginPage() {
           <div className="mt-4 p-3 rounded-2xl border border-dashed border-gray-200 text-center">
             <p className="text-xs text-gray-500">
               <span className="font-semibold text-gray-700">Admin demo:</span>{" "}
-              admin@keeksrena.com / admin123
+              admin@keeksarena.com / admin123
             </p>
           </div>
 

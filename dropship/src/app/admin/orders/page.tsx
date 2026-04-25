@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { getOrders, updateOrderStatus } from "@/lib/actions/orders";
 import { formatPrice } from "@/lib/utils";
 import { Package } from "lucide-react";

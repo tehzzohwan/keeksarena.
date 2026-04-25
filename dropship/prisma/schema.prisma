@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -65,12 +65,14 @@ model Product {
   description     String
   images          String
   category        String
+  subcategory     String?
   supplierName    String
   supplierPrice   Int
   commissionType  String
   commissionValue Int
   retailPrice     Int
   stock           Int      @default(9999)
+  salesCount      Int      @default(0)
   isActive        Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt

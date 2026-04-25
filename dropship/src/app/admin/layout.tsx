@@ -29,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             </div>
             <div>
               <p className="font-black text-white text-base leading-tight" style={{ fontFamily: "var(--font-display)" }}>
-                keeksrena
+                keeksarena
               </p>
               <p className="text-xs" style={{ color: "var(--vibrant-orange)" }}>Admin Panel</p>
             </div>

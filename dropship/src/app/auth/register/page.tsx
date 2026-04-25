@@ -53,7 +53,7 @@ export default function RegisterPage() {
             K
           </div>
           <span className="text-2xl font-black text-white" style={{ fontFamily: "var(--font-display)" }}>
-            keeksrena
+            keeksarena
           </span>
         </div>
 
@@ -61,7 +61,7 @@ export default function RegisterPage() {
           <h2 className="font-black text-5xl text-white leading-tight mb-4"
             style={{ fontFamily: "var(--font-display)" }}>
             Join the<br />
-            <span style={{ color: "var(--warm-yellow)" }}>keeksrena</span><br />
+            <span style={{ color: "var(--warm-yellow)" }}>keeksarena</span><br />
             family today.
           </h2>
           <p className="text-green-100 text-lg max-w-sm">
@@ -89,7 +89,7 @@ export default function RegisterPage() {
               K
             </div>
             <span className="text-xl font-black" style={{ fontFamily: "var(--font-display)", color: "var(--forest-green)" }}>
-              keeksrena
+              keeksarena
             </span>
           </div>
 

@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { getProducts } from "@/lib/actions/products";
 import { formatPrice, parseImages } from "@/lib/utils";
 import { deleteProduct } from "@/lib/actions/products";
