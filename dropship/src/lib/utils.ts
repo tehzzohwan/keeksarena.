@@ -5,18 +5,24 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** Format cents to currency string */
-export function formatPrice(cents: number, currency = "NGN"): string {
+/** Format kobo (smallest Naira unit) to ₦ currency string */
+export function formatPrice(kobo: number): string {
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
-    currency,
-  }).format(cents / 100);
+    currency: "NGN",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(kobo / 100);
 }
+
+/** Free shipping threshold: ₦100,000 = 10,000,000 kobo */
+export const FREE_SHIPPING_THRESHOLD = 10_000_000;
+export const SHIPPING_FEE = 350_000; // ₦3,500
 
 /** Calculate retail price from supplier price and commission */
 export function calcRetailPrice(
   supplierPrice: number,
-  commissionType: "PERCENTAGE" | "FIXED",
+  commissionType: string,
   commissionValue: number
 ): number {
   if (commissionType === "PERCENTAGE") {
@@ -25,34 +31,24 @@ export function calcRetailPrice(
   return supplierPrice + commissionValue;
 }
 
-/** Generate a mock tracking number */
 export function generateTrackingNumber(): string {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let result = "DS";
+  let result = "KA";
   for (let i = 0; i < 12; i++) {
     result += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return result;
 }
 
-/** Slugify a string */
 export function slugify(str: string): string {
-  return str
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
+  return str.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
-/** Parse images JSON field */
 export function parseImages(imagesJson: string): string[] {
-  try {
-    return JSON.parse(imagesJson) as string[];
-  } catch {
-    return [];
-  }
+  try { return JSON.parse(imagesJson) as string[]; }
+  catch { return []; }
 }
 
-/** Truncate text */
 export function truncate(str: string, length: number): string {
   if (str.length <= length) return str;
   return str.slice(0, length) + "…";

@@ -121,7 +121,7 @@ export default function CSVImport() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "keeksrena-products-template.csv";
+    a.download = "keeksarena-products-template.csv";
     a.click();
   }
 

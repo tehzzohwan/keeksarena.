@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Package, ArrowRight, ShoppingBag, ChevronDown } from "lucide-react";
 
-export const metadata = { title: "My Orders — keeksrena" };
+export const metadata = { title: "My Orders — keeksarena" };
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   PENDING:          { bg: "#FEF9C3", text: "#854D0E" },

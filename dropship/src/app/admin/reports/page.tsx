@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { getProfitReport, getOrders } from "@/lib/actions/orders";
 import { formatPrice } from "@/lib/utils";
 import { TrendingUp, DollarSign, ShoppingBag, Package, BarChart3 } from "lucide-react";

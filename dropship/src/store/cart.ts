@@ -63,7 +63,7 @@ export const useCartStore = create<CartStore>()(
         get().items.reduce((sum, i) => sum + i.supplierPrice * i.quantity, 0),
     }),
     {
-      name: "keeksrena-cart",
+      name: "keeksarena-cart",
     }
   )
 );
